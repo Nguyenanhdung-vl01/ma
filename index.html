@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff1f3">
+  <title>Góc nhỏ tâm trạng ✿</title>
+  <style>
+    :root {
+      --ink: #31545a;
+      --muted: #6f898b;
+      --mint: #7eb5a5;
+      --mint-dark: #609b8d;
+      --cream: #fffdf7;
+      --shadow: 0 18px 52px rgba(47, 91, 94, .15);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255,255,255,.75) 0 4%, transparent 4.5%),
+        radial-gradient(circle at 88% 25%, rgba(255,255,255,.65) 0 5%, transparent 5.5%),
+        linear-gradient(145deg, #d8edf1 0%, #edf3e8 52%, #f8e8e3 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; }
+    .decor { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    .cloud {
+      position: absolute; width: 130px; height: 34px; border-radius: 99px;
+      background: rgba(255,255,255,.48); filter: blur(.3px);
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .cloud::before, .cloud::after { content: ""; position: absolute; bottom: 6px; border-radius: 50%; background: inherit; }
+    .cloud::before { left: 22px; width: 46px; height: 46px; }
+    .cloud::after { left: 62px; width: 35px; height: 35px; }
+    .cloud.a { top: 13%; left: -25px; }
+    .cloud.b { right: -40px; bottom: 16%; animation-delay: -6s; }
+    .spark { position: absolute; color: rgba(255,255,255,.9); font-size: 23px; animation: twinkle 3s ease-in-out infinite; }
+    .spark.s1 { left: 9%; top: 30%; }
+    .spark.s2 { right: 10%; top: 17%; animation-delay: -1s; }
+    .spark.s3 { right: 15%; bottom: 18%; animation-delay: -2s; }
+
+    .app {
+      position: relative; z-index: 1;
+      width: min(720px, 100%);
+      max-height: 100%;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .topline { flex: 0 0 auto; display: flex; justify-content: center; margin: 0 0 9px; }
+    .brand {
+      padding: 7px 13px; border: 1px solid rgba(255,255,255,.86); border-radius: 99px;
+      background: rgba(255,255,255,.58); color: #638488;
+      font-size: 11px; font-weight: 900; letter-spacing: .1em;
+      box-shadow: 0 5px 16px rgba(65,108,112,.06);
+    }
+    .panel {
+      position: relative; isolation: isolate; overflow: hidden;
+      width: 100%; max-height: calc(100dvh - 64px);
+      padding: clamp(16px, 3.1vh, 28px) clamp(16px, 4vw, 34px);
+      border: 1px solid rgba(255,255,255,.95); border-radius: 28px;
+      background: rgba(255,253,247,.94); box-shadow: var(--shadow);
+      text-align: center; backdrop-filter: blur(10px);
+      display: grid; place-items: center;
+    }
+    .panel::before, .panel::after {
+      content: ""; position: absolute; z-index: -1; border-radius: 50%; opacity: .55;
+    }
+    .panel::before { width: 190px; height: 190px; right: -90px; top: -125px; background: #f5d9d4; }
+    .panel::after { width: 150px; height: 150px; left: -75px; bottom: -105px; background: #d9eadc; }
+    .screen { display: none; width: 100%; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+    .screen.active { display: flex; animation: appear .32s ease both; }
+    .step {
+      display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px;
+      padding: 6px 11px; border-radius: 99px; background: #edf5ef;
+      color: #6d8985; font-size: 10px; line-height: 1.2; font-weight: 900; letter-spacing: .07em;
+    }
+    .hero {
+      display: grid; place-items: center; flex: 0 0 auto;
+      width: 58px; height: 58px; margin: 0 auto 8px; border-radius: 21px;
+      background: linear-gradient(145deg, #f8e7b9, #f6d8d2);
+      box-shadow: 0 8px 20px rgba(207,160,133,.17); font-size: 31px;
+      transform: rotate(-4deg);
+    }
+    h1 { max-width: 590px; margin: 0 auto 7px; color: #355d63; font-size: clamp(23px, 4.6vw, 34px); line-height: 1.12; letter-spacing: -.035em; }
+    .lead { max-width: 540px; margin: 0 auto; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .mood-grid { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; margin: 17px 0 14px; }
+    .mood {
+      min-width: 0; min-height: 81px; padding: 8px 4px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+      border: 2px solid transparent; border-radius: 17px; color: #566f72;
+      background: #edf5f0; cursor: pointer; touch-action: manipulation;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .mood:nth-child(2) { background: #fff2df; }
+    .mood:nth-child(3) { background: #e8f1fa; }
+    .mood:nth-child(4) { background: #f3eafa; }
+    .mood:nth-child(5) { background: #f9e8e7; }
+    .mood[aria-pressed="true"] { border-color: #79afa4; box-shadow: 0 0 0 3px rgba(121,175,164,.16); transform: translateY(-2px); }
+    .mood-icon { font-size: 26px; line-height: 1; }
+    .mood-name { font-size: 11px; line-height: 1.2; font-weight: 900; }
+    .primary, .secondary {
+      min-height: 43px; padding: 10px 21px; border: 0; border-radius: 99px;
+      cursor: pointer; touch-action: manipulation; font-size: 13px; font-weight: 900;
+      transition: transform .16s ease, opacity .16s ease, box-shadow .16s ease;
+    }
+    .primary { color: #fff; background: linear-gradient(110deg, #69a99f, #84bda8); box-shadow: 0 8px 18px rgba(91,157,146,.22); }
+    .primary:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; }
+    .primary:not(:disabled):active, .secondary:active { transform: scale(.98); }
+    .secondary { color: #628184; background: #edf4ef; }
+    .hint { margin: 7px 0 0; color: #8aa09c; font-size: 10px; line-height: 1.3; }
+    button:focus-visible { outline: 3px solid #e4af75; outline-offset: 3px; }
+
+    .message-card {
+      width: min(520px, 100%); margin: 13px auto 10px; padding: 13px 17px;
+      border: 1px solid #e5eee5; border-radius: 18px;
+      background: linear-gradient(135deg, #f0f7ed, #fff4e7);
+      color: #5b7778; font-size: 13px; line-height: 1.5;
+    }
+    .message-card strong { display: block; margin: 0 0 3px; color: #47736e; font-size: 15px; }
+    .gift { margin: 3px 0 7px; font-size: 43px; line-height: 1; animation: bob 2.3s ease-in-out infinite; }
+    .sound-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 13px; margin: 1px 0 10px; }
+    .sound-choice { display: inline-flex; align-items: center; gap: 6px; color: #6d8182; font-size: 11px; cursor: pointer; }
+    .sound-choice input { width: 15px; height: 15px; margin: 0; accent-color: #70a99f; }
+    .sound-test { min-height: 32px; padding: 6px 11px; font-size: 10px; }
+    .loading-track { width: min(300px, 90%); height: 8px; overflow: hidden; margin: 19px auto 8px; border-radius: 99px; background: #e8efea; }
+    .loading-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #efc8b9, #83b9aa); transition: width 1.45s linear; }
+    .loading-caption { margin: 0; color: #8aa09c; font-size: 11px; }
+    .footer { margin: 8px 0 0; color: #789193; text-align: center; font-size: 10px; }
+
+    /* Màn hình bất ngờ: phủ trọn viewport, không tạo cuộn trang. */
+    #jumpscare {
+      position: fixed; inset: 0; z-index: 10; overflow: hidden;
+      display: grid; place-items: center; background: #020305;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .09s ease, visibility .09s ease;
+    }
+    #jumpscare.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    #scary-image { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: brightness(.76) contrast(1.16) saturate(.7); }
+    #jumpscare.active #scary-image { animation: scare-shake .10s infinite; }
+    #jumpscare::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 18%, rgba(0,0,0,.78) 100%); }
+    .skull { position: absolute; z-index: 2; top: max(15px, env(safe-area-inset-top)); left: 16px; color: #fff5e8; font-size: clamp(34px, 7vw, 64px); text-shadow: 0 0 16px #fff; animation: flicker .8s infinite alternate; }
+    .bone { position: absolute; z-index: 2; color: #fff5e8; opacity: .8; font-size: clamp(30px, 6vw, 56px); text-shadow: 0 0 12px #fff; animation: float 2s ease-in-out infinite alternate; }
+    .bone.left { left: 4%; bottom: 18%; transform: rotate(-30deg); }
+    .bone.right { right: 4%; bottom: 27%; transform: rotate(28deg); animation-delay: -.7s; }
+    .scare-title { position: absolute; z-index: 3; left: 50%; bottom: max(54px, 10vh); width: 92%; transform: translateX(-50%); color: white; text-align: center; font-size: clamp(24px, 6vw, 54px); font-weight: 1000; letter-spacing: .07em; text-shadow: 0 3px 18px #000; }
+    .close-scare { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: 12px; min-height: 40px; padding: 8px 13px; border: 1px solid #ffffff88; border-radius: 99px; color: white; background: #111b25dd; font-size: 12px; cursor: pointer; }
+
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+    @keyframes drift { from { translate: -4px 0; } to { translate: 23px 7px; } }
+    @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.12); } }
+    @keyframes scare-shake { 0% { transform: scale(1.06) translate(2px,1px); } 25% { transform: scale(1.1) translate(-3px,-2px); } 50% { transform: scale(1.07) translate(2px,-2px); } 75% { transform: scale(1.11) translate(-2px,2px); } 100% { transform: scale(1.06) translate(1px,-1px); } }
+    @keyframes flicker { from { opacity: .55; } to { opacity: 1; } }
+    @keyframes float { from { translate: 0 -5px; } to { translate: 0 7px; } }
+
+    @media (max-width: 560px) {
+      .app { width: min(100%, 460px); }
+      .topline { margin-bottom: 7px; }
+      .brand { padding: 6px 11px; font-size: 9px; }
+      .panel { padding: 15px 13px; border-radius: 23px; max-height: calc(100dvh - 52px); }
+      .step { margin-bottom: 8px; padding: 5px 9px; font-size: 9px; }
+      .hero { width: 52px; height: 52px; margin-bottom: 7px; border-radius: 18px; font-size: 28px; }
+      h1 { font-size: clamp(22px, 6.4vw, 29px); margin-bottom: 6px; }
+      .lead { font-size: 12px; line-height: 1.4; }
+      .mood-grid { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; margin: 13px 0 11px; }
+      .mood { grid-column: span 2; min-height: 68px; padding: 7px 3px; gap: 4px; border-radius: 14px; }
+      .mood:nth-child(4) { grid-column: 2 / span 2; }
+      .mood:nth-child(5) { grid-column: 4 / span 2; }
+      .mood-icon { font-size: 23px; }
+      .mood-name { font-size: 10px; }
+      .primary, .secondary { min-height: 41px; padding: 9px 18px; font-size: 12px; }
+      .message-card { margin: 10px auto 8px; padding: 11px 13px; font-size: 12px; line-height: 1.4; }
+      .message-card strong { font-size: 14px; }
+      .gift { font-size: 38px; margin: 2px 0 6px; }
+      .sound-row { gap: 7px 10px; margin-bottom: 8px; }
+      .footer { margin-top: 6px; font-size: 9px; }
+      .scare-title { bottom: 11vh; font-size: clamp(22px, 7vw, 40px); }
+      .bone.left { left: 1%; } .bone.right { right: 1%; }
+    }
+    @media (max-height: 600px) {
+      .topline { margin-bottom: 5px; }
+      .brand { padding: 5px 10px; }
+      .panel { padding-top: 10px; padding-bottom: 10px; }
+      .step { margin-bottom: 5px; }
+      .hero { width: 43px; height: 43px; margin-bottom: 5px; font-size: 24px; }
+      h1 { font-size: clamp(20px, 4.2vw, 27px); }
+      .lead { font-size: 11px; line-height: 1.3; }
+      .mood-grid { margin: 9px 0; }
+      .mood { min-height: 59px; }
+      .mood-icon { font-size: 20px; }
+      .message-card { margin: 7px auto; padding: 8px 11px; }
+      .gift { font-size: 31px; }
+      .footer { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="decor" aria-hidden="true">
+    <span class="cloud a"></span><span class="cloud b"></span>
+    <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
+  </div>
+
+  <main class="app">
+    <div class="topline"><div class="brand">☁ LITTLE MOOD CORNER ✿</div></div>
+    <section class="panel" aria-live="polite">
+      <div class="screen active" id="moodScreen">
+        <div class="step">🌷 CHECK-IN NHẸ NHÀNG</div>
+        <div class="hero" aria-hidden="true">🌤️</div>
+        <h1>Hôm nay tâm trạng bạn thế nào?</h1>
+        <p class="lead">Chọn cảm xúc gần với bạn nhất nhé. Ở đây không có câu trả lời đúng hay sai đâu!</p>
+        <div class="mood-grid" role="group" aria-label="Chọn tâm trạng hôm nay">
+          <button class="mood" type="button" data-mood="happy" aria-pressed="false"><span class="mood-icon">😄</span><span class="mood-name">Rất vui!</span></button>
+          <button class="mood" type="button" data-mood="okay" aria-pressed="false"><span class="mood-icon">🙂</span><span class="mood-name">Ổn áp</span></button>
+          <button class="mood" type="button" data-mood="calm" aria-pressed="false"><span class="mood-icon">😌</span><span class="mood-name">Bình yên</span></button>
+          <button class="mood" type="button" data-mood="tired" aria-pressed="false"><span class="mood-icon">🥱</span><span class="mood-name">Hơi mệt</span></button>
+          <button class="mood" type="button" data-mood="low" aria-pressed="false"><span class="mood-icon">🥺</span><span class="mood-name">Chưa vui lắm</span></button>
+        </div>
+        <button class="primary" id="continueBtn" type="button" disabled>Tiếp tục nhé <span aria-hidden="true">→</span></button>
+        <p class="hint">Chọn một chiếc mood để mở lời nhắn ✨</p>
+      </div>
+
+      <div class="screen" id="messageScreen">
+        <div class="step">💌 MỘT LỜI NHẮN NHỎ</div>
+        <div class="hero" id="messageEmoji" aria-hidden="true">💗</div>
+        <h1 id="messageTitle">Gửi bạn một chút dịu dàng</h1>
+        <div class="message-card"><strong id="messageHeading">Này, bạn ơi!</strong><span id="messageText">Mong bạn luôn có những điều dễ thương ở cạnh mình.</span></div>
+        <p class="lead">Còn một món quà bí mật đang chờ bạn đó... 🎁</p>
+        <div class="gift" aria-hidden="true">🎁</div>
+        <div class="sound-row">
+          <label class="sound-choice"><input id="soundToggle" type="checkbox" checked> Bật âm thanh bất ngờ</label>
+          <button class="secondary sound-test" id="testSoundBtn" type="button">🔊 Nghe thử</button>
+        </div>
+        <button class="primary" id="giftBtn" type="button">Mở món quà của bạn ♡</button>
+        <p class="hint">Âm thanh chỉ phát sau khi bạn bấm nút.</p>
+      </div>
+
+      <div class="screen" id="loadingScreen">
+        <div class="step">🎀 ĐANG CHUẨN BỊ QUÀ</div>
+        <div class="hero" aria-hidden="true">🧸</div>
+        <h1>Đợi một chút xíu nha...</h1>
+        <p class="lead">Món quà đang được gói lại thật xinh.</p>
+        <div class="loading-track"><div class="loading-fill" id="loadingFill"></div></div>
+        <p class="loading-caption">Sắp xong rồi! ✨</p>
+      </div>
+
+      <div class="screen" id="finishedScreen">
+        <div class="step">👻 BẠN ĐÃ MỞ QUÀ THÀNH CÔNG</div>
+        <div class="hero" aria-hidden="true">🤣</div>
+        <h1>Hết hồn chưa nào?</h1>
+        <p class="lead">Một cú lừa nho nhỏ thôi! Chúc bạn phần còn lại của ngày thật vui vẻ nhé. ✿</p>
+        <div class="gift" aria-hidden="true">🌈</div>
+        <button class="secondary" id="restartBtn" type="button">Quay về đầu trang</button>
+      </div>
+    </section>
+    <p class="footer">Một góc nhỏ để dừng lại, hít thở và mỉm cười. ✿</p>
+  </main>
+
+  <div id="jumpscare" aria-hidden="true">
+    <img id="scary-image" src="image.webp" alt="Khuôn mặt ma trong bóng tối" fetchpriority="high">
+    <div class="skull" aria-hidden="true">☠</div>
+    <div class="bone left" aria-hidden="true">🦴</div>
+    <div class="bone right" aria-hidden="true">🦴</div>
+    <div class="scare-title">BẤT NGỜ CHƯA?!</div>
+    <button class="close-scare" id="closeScare" type="button">Đóng hiệu ứng ✕</button>
+  </div>
+
+  <script>
+    (() => {
+      const screens = {
+        mood: document.getElementById('moodScreen'),
+        message: document.getElementById('messageScreen'),
+        loading: document.getElementById('loadingScreen'),
+        finished: document.getElementById('finishedScreen')
+      };
+      const moodButtons = [...document.querySelectorAll('.mood')];
+      const continueBtn = document.getElementById('continueBtn');
+      const giftBtn = document.getElementById('giftBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const jumpscare = document.getElementById('jumpscare');
+      const loadingFill = document.getElementById('loadingFill');
+      let selectedMood = null;
+      let revealTimer = null;
+      let audioContext = null;
+      let masterGain = null;
+      let distortionCurve = null;
+      let activeNodes = [];
+      let stopTimer = null;
+
+      const messages = {
+        happy: ['🌻', 'Giữ nụ cười ấy nhé!', 'Năng lượng tích cực của bạn thật đáng yêu.', 'Mong niềm vui hôm nay sẽ ở lại thật lâu. Cứ giữ cho mình những khoảnh khắc nhỏ xinh như thế nhé!'],
+        okay: ['🍵', 'Như vậy cũng rất ổn!', 'Không cần ngày nào cũng phải rực rỡ.', 'Một ngày bình thường, trôi qua nhẹ nhàng cũng đã là điều đáng quý. Cứ đi theo nhịp của riêng bạn nhé.'],
+        calm: ['🍃', 'Mong bình yên ở lại!', 'Hãy tận hưởng khoảnh khắc này nhé.', 'Một chút nắng, một bản nhạc hay và cảm giác dễ chịu trong lòng cũng đủ tuyệt vời rồi.'],
+        tired: ['☁️', 'Bạn đã cố gắng rồi đó!', 'Nghỉ một chút cũng chẳng sao.', 'Đừng quên uống nước, thả lỏng vai và cho mình một khoảng nghỉ nhỏ nhé.'],
+        low: ['🫶', 'Gửi bạn một lời động viên!', 'Cảm xúc nào cũng xứng đáng được lắng nghe.', 'Không cần phải giả vờ vui vẻ đâu. Hãy dịu dàng với bản thân và làm điều gì đó khiến bạn thấy dễ chịu nhé.']
+      };
+
+      function showScreen(name) {
+        Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
+      }
+      function makeDistortionCurve(amount = 220) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+      function ensureAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new AudioCtx();
+          const compressor = audioContext.createDynamicsCompressor();
+          compressor.threshold.value = -14;
+          compressor.knee.value = 10;
+          compressor.ratio.value = 12;
+          compressor.attack.value = 0.002;
+          compressor.release.value = 0.16;
+          masterGain = audioContext.createGain();
+          masterGain.gain.value = 0.85;
+          masterGain.connect(compressor);
+          compressor.connect(audioContext.destination);
+          distortionCurve = makeDistortionCurve(260);
+        }
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+        return audioContext;
+      }
+      function stopSound() {
+        if (stopTimer) clearTimeout(stopTimer);
+        stopTimer = null;
+        if (!audioContext) return;
+        const stopAt = audioContext.currentTime + 0.02;
+        activeNodes.forEach(node => { try { node.stop(stopAt); } catch (_) {} });
+        activeNodes = [];
+      }
+      function noiseBuffer(ctx, duration) {
+        const length = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          const fade = Math.min(1, (length - i) / (ctx.sampleRate * 0.12));
+          data[i] = (Math.random() * 2 - 1) * fade;
+        }
+        const source = ctx.createBufferSource(); source.buffer = buffer; return source;
+      }
+      function playHorrorSound(startDelay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx || !masterGain) return;
+        stopSound();
+        const start = ctx.currentTime + Math.max(0, startDelay) + 0.015;
+        const end = start + 3.2;
+        const remember = node => { activeNodes.push(node); };
+
+        // 1. Tiếng hét ma quái bị bóp méo + rung giọng (Vibrato) chói tai
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = distortionCurve;
+        shaper.oversample = '4x';
+
+        const shriek = ctx.createGain();
+        shriek.gain.setValueAtTime(0.0001, start);
+        shriek.gain.exponentialRampToValueAtTime(0.62, start + 0.035);
+        shriek.gain.setValueAtTime(0.55, start + 0.75);
+        shriek.gain.exponentialRampToValueAtTime(0.68, start + 1.35);
+        shriek.gain.setValueAtTime(0.45, start + 2.1);
+        shriek.gain.exponentialRampToValueAtTime(0.0001, end);
+
+        shaper.connect(shriek);
+        shriek.connect(masterGain);
+
+        // LFO tạo độ rung gằn kinh dị cho cổ họng
+        const vibrato = ctx.createOscillator();
+        vibrato.type = 'sine';
+        vibrato.frequency.setValueAtTime(34, start);
+        vibrato.frequency.linearRampToValueAtTime(52, start + 1.5);
+        const vibratoDepth = ctx.createGain();
+        vibratoDepth.gain.value = 65;
+        vibrato.connect(vibratoDepth);
+        vibrato.start(start);
+        vibrato.stop(end);
+        remember(vibrato);
+
+        // Các tầng tần số nghịch tai (quãng 3 thứ / tritone)
+        const screamVoices = [
+          { base: 520, peak1: 1680, dip: 920, peak2: 2150, endF: 410, type: 'sawtooth', gain: 0.42 },
+          { base: 740, peak1: 2380, dip: 1310, peak2: 2950, endF: 580, type: 'sawtooth', gain: 0.36 },
+          { base: 260, peak1: 840,  dip: 460, peak2: 1080, endF: 205, type: 'square',   gain: 0.30 },
+          { base: 1120, peak1: 3100, dip: 1850, peak2: 3650, endF: 790, type: 'sawtooth', gain: 0.24 }
+        ];
+
+        screamVoices.forEach(v => {
+          const osc = ctx.createOscillator();
+          osc.type = v.type;
+          osc.frequency.setValueAtTime(v.base, start);
+          osc.frequency.exponentialRampToValueAtTime(v.peak1, start + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(v.dip, start + 0.85);
+          osc.frequency.exponentialRampToValueAtTime(v.peak2, start + 1.45);
+          osc.frequency.exponentialRampToValueAtTime(v.endF, end - 0.04);
+
+          vibratoDepth.connect(osc.frequency);
+
+          const formant = ctx.createBiquadFilter();
+          formant.type = 'bandpass';
+          formant.Q.value = 2.4;
+          formant.frequency.setValueAtTime(1400, start);
+          formant.frequency.exponentialRampToValueAtTime(2800, start + 0.3);
+          formant.frequency.exponentialRampToValueAtTime(1900, end);
+
+          const layer = ctx.createGain();
+          layer.gain.value = v.gain;
+
+          osc.connect(formant);
+          formant.connect(layer);
+          layer.connect(shaper);
+          osc.start(start);
+          osc.stop(end);
+          remember(osc);
+        });
+
+        // 2. Tiếng rít gió / hơi thở sắc lạnh cào xé ở dải cao
+        const hiss = noiseBuffer(ctx, 3.1);
+        const hissFilter = ctx.createBiquadFilter();
+        hissFilter.type = 'bandpass';
+        hissFilter.Q.value = 3.5;
+        hissFilter.frequency.setValueAtTime(2200, start);
+        hissFilter.frequency.exponentialRampToValueAtTime(4200, start + 0.4);
+        hissFilter.frequency.exponentialRampToValueAtTime(1800, end);
+
+        const hissGain = ctx.createGain();
+        hissGain.gain.setValueAtTime(0.0001, start);
+        hissGain.gain.exponentialRampToValueAtTime(0.45, start + 0.04);
+        hissGain.gain.exponentialRampToValueAtTime(0.0001, end - 0.05);
+
+        hiss.connect(hissFilter);
+        hissFilter.connect(hissGain);
+        hissGain.connect(masterGain);
+        hiss.start(start);
+        hiss.stop(end);
+        remember(hiss);
+
+        // 3. Cú đấm Sub-bass cực nặng tạo phản xạ giật nảy người
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(135, start);
+        sub.frequency.exponentialRampToValueAtTime(28, start + 0.55);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.0001, start);
+        subGain.gain.exponentialRampToValueAtTime(0.95, start + 0.015);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+
+        sub.connect(subGain);
+        subGain.connect(masterGain);
+        sub.start(start);
+        sub.stop(start + 1.0);
+        remember(sub);
+
+        // 4. Tiếng nổ va chạm bất ngờ ở mili-giây đầu tiên
+        const impact = noiseBuffer(ctx, 0.45);
+        const impactFilter = ctx.createBiquadFilter();
+        impactFilter.type = 'lowpass';
+        impactFilter.frequency.setValueAtTime(950, start);
+        impactFilter.frequency.exponentialRampToValueAtTime(75, start + 0.42);
+
+        const impactGain = ctx.createGain();
+        impactGain.gain.setValueAtTime(0.0001, start);
+        impactGain.gain.exponentialRampToValueAtTime(0.9, start + 0.008);
+        impactGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+
+        impact.connect(impactFilter);
+        impactFilter.connect(impactGain);
+        impactGain.connect(masterGain);
+        impact.start(start);
+        impact.stop(start + 0.46);
+        remember(impact);
+
+        stopTimer = window.setTimeout(stopSound, (startDelay + 3.4) * 1000);
+      }
+
+      moodButtons.forEach(button => button.addEventListener('click', () => {
+        selectedMood = button.dataset.mood;
+        moodButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        continueBtn.disabled = false;
+      }));
+      continueBtn.addEventListener('click', () => {
+        if (!selectedMood) return;
+        const [emoji, title, heading, text] = messages[selectedMood];
+        document.getElementById('messageEmoji').textContent = emoji;
+        document.getElementById('messageTitle').textContent = title;
+        document.getElementById('messageHeading').textContent = heading;
+        document.getElementById('messageText').textContent = text;
+        showScreen('message');
+      });
+      document.getElementById('testSoundBtn').addEventListener('click', () => {
+        soundToggle.checked = true;
+        playHorrorSound();
+      });
+      giftBtn.addEventListener('click', () => {
+        if (revealTimer) return;
+        showScreen('loading');
+        loadingFill.style.width = '0%';
+        requestAnimationFrame(() => { loadingFill.style.width = '100%'; });
+        if (soundToggle.checked) ensureAudio();
+        revealTimer = window.setTimeout(() => {
+          document.getElementById('jumpscare').classList.add('active');
+          document.getElementById('jumpscare').setAttribute('aria-hidden', 'false');
+          if (soundToggle.checked) playHorrorSound();
+          revealTimer = null;
+        }, 1550);
+      });
+      function closeJumpscare() {
+        jumpscare.classList.remove('active');
+        jumpscare.setAttribute('aria-hidden', 'true');
+        stopSound();
+        showScreen('finished');
+      }
+      document.getElementById('closeScare').addEventListener('click', closeJumpscare);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && jumpscare.classList.contains('active')) closeJumpscare();
+      });
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        if (revealTimer) clearTimeout(revealTimer);
+        revealTimer = null;
+        selectedMood = null;
+        moodButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+        continueBtn.disabled = true;
+        soundToggle.checked = true;
+        loadingFill.style.width = '0%';
+        stopSound();
+        showScreen('mood');
+      });
+      document.getElementById('scary-image').addEventListener('error', event => {
+        event.currentTarget.style.display = 'none';
+        jumpscare.style.background = '#020305';
+        const fallback = document.createElement('div');
+        fallback.textContent = '☠';
+        fallback.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;color:#eee;font-size:40vw;text-shadow:0 0 30px #fff';
+        jumpscare.appendChild(fallback);
+      });
+    })();
+  </script>
+</body>
+</html>
+```[cite: 3]
+
+Bạn có thể bấm ngay nút **🔊 Nghe thử** trên giao diện để kiểm tra độ gắt của tiếng hét và điều chỉnh thêm nếu muốn.
